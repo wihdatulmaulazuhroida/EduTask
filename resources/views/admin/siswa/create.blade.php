@@ -1,0 +1,146 @@
+@extends('admin.layout')
+
+@section('content')
+
+<div class="card shadow-sm">
+
+    <div class="card-header">
+
+        <h4>Tambah Siswa</h4>
+
+    </div>
+
+    <div class="card-body">
+
+        @if($errors->any())
+
+        <div class="alert alert-danger">
+
+            <ul class="mb-0">
+
+                @foreach($errors->all() as $error)
+
+                    <li>{{ $error }}</li>
+
+                @endforeach
+
+            </ul>
+
+        </div>
+
+        @endif
+
+        <form action="{{ route('admin.siswa.store') }}" method="POST">
+
+            @csrf
+
+            <div class="mb-3">
+
+                <label>Nama</label>
+
+                <input
+                    type="text"
+                    name="name"
+                    class="form-control"
+                    value="{{ old('name') }}"
+                    required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>Email</label>
+
+                <input
+                    type="email"
+                    name="email"
+                    class="form-control"
+                    value="{{ old('email') }}"
+                    required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>Kelas</label>
+
+                <select
+                    name="kelas_id"
+                    class="form-select"
+                    required>
+
+                    <option value="">-- Pilih Kelas --</option>
+
+                    @foreach($kelas as $item)
+
+                    <option
+                        value="{{ $item->id }}"
+                        {{ old('kelas_id') == $item->id ? 'selected' : '' }}>
+
+                        {{ $item->nama_kelas }}
+
+                    </option>
+
+                    @endforeach
+
+                </select>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>Nomor Absen</label>
+
+                <input
+                    type="number"
+                    name="nomor_absen"
+                    class="form-control"
+                    value="{{ old('nomor_absen') }}"
+                    required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>Password</label>
+
+                <input
+                    type="password"
+                    name="password"
+                    class="form-control"
+                    required>
+
+            </div>
+
+            <div class="mb-3">
+
+                <label>Konfirmasi Password</label>
+
+                <input
+                    type="password"
+                    name="password_confirmation"
+                    class="form-control"
+                    required>
+
+            </div>
+
+            <button class="btn btn-success">
+
+                Simpan
+
+            </button>
+
+            <a href="{{ route('admin.siswa') }}"
+               class="btn btn-secondary">
+
+                Kembali
+
+            </a>
+
+        </form>
+
+    </div>
+
+</div>
+
+@endsection
