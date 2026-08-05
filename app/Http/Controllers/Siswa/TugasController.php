@@ -15,6 +15,10 @@ class TugasController extends Controller
 {
     public function index(Request $request)
     {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
         $search = $request->search;
 
         $tugas = Tugas::with(['guru', 'kelas'])
@@ -27,10 +31,10 @@ class TugasController extends Controller
             ->when($search, function ($query) use ($search) {
                 $query->where(function ($q) use ($search) {
                     $q->where('judul', 'like', "%{$search}%")
-                      ->orWhere('jenis_tugas', 'like', "%{$search}%")
-                      ->orWhereHas('guru', function ($guru) use ($search) {
-                          $guru->where('name', 'like', "%{$search}%");
-                      });
+                        ->orWhere('jenis_tugas', 'like', "%{$search}%")
+                        ->orWhereHas('guru', function ($guru) use ($search) {
+                            $guru->where('name', 'like', "%{$search}%");
+                        });
                 });
             })
             ->latest()
@@ -42,7 +46,18 @@ class TugasController extends Controller
 
     public function show(Tugas $tugas)
     {
-        if ($tugas->kelas_id != Auth::user()->kelas_id) {
+        if (!Auth::check()) {
+            return redirect()->route('login')
+                ->with('error', 'Silakan login terlebih dahulu.');
+        }
+
+        $user = Auth::user();
+
+        if ($user->role != 'siswa') {
+            abort(403);
+        }
+
+        if ($tugas->kelas_id != $user->kelas_id) {
             abort(403);
         }
 
@@ -53,7 +68,7 @@ class TugasController extends Controller
         ]);
 
         $pengumpulan = Pengumpulan::where('tugas_id', $tugas->id)
-            ->where('siswa_id', Auth::id())
+            ->where('siswa_id', $user->id)
             ->first();
 
         return view('siswa.tugas.show', compact(
@@ -64,6 +79,10 @@ class TugasController extends Controller
 
     public function submitEssay(Request $request, Tugas $tugas)
     {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
         $request->validate([
             'jawaban' => 'required|array'
         ]);
@@ -73,18 +92,18 @@ class TugasController extends Controller
         try {
 
             $pengumpulan = Pengumpulan::create([
-                'tugas_id'      => $tugas->id,
-                'siswa_id'      => Auth::id(),
-                'status'        => 'sudah_mengumpulkan',
-                'submitted_at'  => Carbon::now(),
+                'tugas_id' => $tugas->id,
+                'siswa_id' => Auth::id(),
+                'status' => 'sudah_mengumpulkan',
+                'submitted_at' => Carbon::now(),
             ]);
 
             foreach ($request->jawaban as $soalId => $jawaban) {
 
                 JawabanEssay::create([
                     'pengumpulan_id' => $pengumpulan->id,
-                    'soal_id'        => $soalId,
-                    'jawaban'        => $jawaban,
+                    'soal_id' => $soalId,
+                    'jawaban' => $jawaban,
                 ]);
             }
 
@@ -93,7 +112,6 @@ class TugasController extends Controller
             return redirect()
                 ->route('siswa.tugas.show', $tugas->id)
                 ->with('success', 'Jawaban berhasil dikumpulkan.');
-
         } catch (\Exception $e) {
 
             DB::rollback();
@@ -104,6 +122,10 @@ class TugasController extends Controller
 
     public function submitUpload(Request $request, Tugas $tugas)
     {
+        if (!Auth::check()) {
+            return redirect()->route('login');
+        }
+
         $request->validate([
             'foto' => 'required|image|max:2048'
         ]);
@@ -113,11 +135,11 @@ class TugasController extends Controller
         $request->foto->move(public_path('upload/tugas'), $namaFile);
 
         Pengumpulan::create([
-            'tugas_id'      => $tugas->id,
-            'siswa_id'      => Auth::id(),
-            'foto'          => $namaFile,
-            'status'        => 'sudah_mengumpulkan',
-            'submitted_at'  => Carbon::now(),
+            'tugas_id' => $tugas->id,
+            'siswa_id' => Auth::id(),
+            'foto' => $namaFile,
+            'status' => 'sudah_mengumpulkan',
+            'submitted_at' => Carbon::now(),
         ]);
 
         return redirect()

@@ -21,4 +21,8 @@ class Kelas extends Model
     {
         return $this->hasMany(Tugas::class);
     }
+    public function siswa()
+{
+    return $this->hasMany(User::class);
+}
 }

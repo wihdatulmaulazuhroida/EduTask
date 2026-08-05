@@ -212,6 +212,13 @@
 
                             </form>
 
+                            <a href="{{ route('guru.tugas.qrcode',$item->id) }}"
+                                class="btn btn-outline-dark btn-sm">
+
+                                    <i class="bi bi-qr-code"></i>
+
+                            </a>
+
                         </td>
 
                     </tr>

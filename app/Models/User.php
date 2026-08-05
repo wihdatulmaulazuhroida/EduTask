@@ -66,6 +66,8 @@ class User extends Authenticatable
         return $this->hasMany(Pengumpulan::class, 'siswa_id');
     }
 
+    
+
     /**
      * Cek role admin
      */

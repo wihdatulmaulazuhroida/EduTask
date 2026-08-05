@@ -8,6 +8,7 @@ use App\Models\Tugas;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
+
 class TugasController extends Controller
 {
     // Menampilkan daftar tugas
@@ -119,13 +120,18 @@ class TugasController extends Controller
 
     // Hapus tugas
     public function destroy($id)
-{
-    $tugas = Tugas::findOrFail($id);
+    {
+        $tugas = Tugas::findOrFail($id);
 
-    $tugas->delete();
+        $tugas->delete();
 
-    return redirect()
-        ->route('tugas.index')
-        ->with('success', 'Tugas berhasil dihapus.');
-}
+        return redirect()
+            ->route('tugas.index')
+            ->with('success', 'Tugas berhasil dihapus.');
+    }
+
+    public function qrcode(Tugas $tugas)
+    {
+        return view('guru.tugas.qrcode', compact('tugas'));
+    }
 }

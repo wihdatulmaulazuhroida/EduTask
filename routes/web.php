@@ -8,8 +8,8 @@ use App\Http\Controllers\Guru\DashboardController as GuruDashboardController;
 use App\Http\Controllers\Guru\TugasController as GuruTugasController;
 use App\Http\Controllers\Guru\PengumpulanController;
 use App\Http\Controllers\Guru\PenilaianController;
-use App\Http\Controllers\Guru\ProfileController;
 use App\Http\Controllers\Siswa\PengumpulanController as SiswaPengumpulanController;
+use App\Http\Controllers\Guru\ProfileController;
 
 
 use App\Http\Controllers\Siswa\DashboardController as SiswaDashboardController;
@@ -77,6 +77,9 @@ Route::prefix('guru')->group(function () {
     Route::get('/tugas/{tugas}/preview', [SoalController::class, 'preview'])
         ->name('guru.soal.preview');
 
+    Route::get('/guru/tugas/{tugas}/qrcode', [GuruTugasController::class, 'qrcode'])
+        ->name('guru.tugas.qrcode');
+
     // ===========================
     // PENGUMPULAN
     // ===========================
@@ -102,7 +105,10 @@ Route::prefix('guru')->group(function () {
     // ===========================
 
     Route::get('/penilaian', [PenilaianController::class, 'index'])
-        ->name('guru.penilaian.index');
+    ->name('guru.penilaian.index');
+
+    Route::get('/penilaian/{siswa}', [PenilaianController::class, 'show'])
+        ->name('guru.penilaian.show');
 
 
 });

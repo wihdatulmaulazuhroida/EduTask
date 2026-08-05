@@ -4,130 +4,29 @@
 
 <div class="container-fluid">
 
-    {{-- Header --}}
     <div class="d-flex justify-content-between align-items-center mb-4">
 
         <div>
 
             <h2 class="fw-bold">
-
-                Penilaian
-
+                Penilaian Siswa
             </h2>
 
-            <p class="text-muted">
-
-                Daftar seluruh hasil penilaian siswa.
-
+            <p class="text-muted mb-0">
+                Daftar seluruh siswa berdasarkan kelas.
             </p>
 
         </div>
 
     </div>
 
-    {{-- Statistik --}}
-    <div class="row mb-4">
+    @foreach($kelas as $kls)
 
-        <div class="col-md-3">
+    <div class="card shadow-sm mb-4">
 
-            <div class="card shadow-sm border-0">
-
-                <div class="card-body">
-
-                    <small class="text-muted">
-
-                        Total Pengumpulan
-
-                    </small>
-
-                    <h2 class="fw-bold">
-
-                        {{ $pengumpulan->count() }}
-
-                    </h2>
-
-                </div>
-
-            </div>
-
+        <div class="card-header fw-bold">
+            {{ $kls->nama_kelas }}
         </div>
-
-        <div class="col-md-3">
-
-            <div class="card shadow-sm border-0">
-
-                <div class="card-body">
-
-                    <small class="text-muted">
-
-                        Sudah Dinilai
-
-                    </small>
-
-                    <h2 class="fw-bold text-success">
-
-                        {{ $pengumpulan->whereNotNull('nilai')->count() }}
-
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-md-3">
-
-            <div class="card shadow-sm border-0">
-
-                <div class="card-body">
-
-                    <small class="text-muted">
-
-                        Belum Dinilai
-
-                    </small>
-
-                    <h2 class="fw-bold text-warning">
-
-                        {{ $pengumpulan->whereNull('nilai')->count() }}
-
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-        <div class="col-md-3">
-
-            <div class="card shadow-sm border-0">
-
-                <div class="card-body">
-
-                    <small class="text-muted">
-
-                        Nilai Rata-rata
-
-                    </small>
-
-                    <h2 class="fw-bold text-primary">
-
-                        {{ number_format($pengumpulan->whereNotNull('nilai')->avg('nilai') ?? 0,1) }}
-
-                    </h2>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </div>
-
-    {{-- Tabel --}}
-    <div class="card shadow-sm">
 
         <div class="table-responsive">
 
@@ -136,83 +35,73 @@
                 <thead class="table-light">
 
                     <tr>
-
-                        <th>No</th>
-
-                        <th>Siswa</th>
-
-                        <th>Tugas</th>
-
-                        <th>Jenis</th>
-
-                        <th>Nilai</th>
-
-
+                        <th width="60">No</th>
+                        <th>Nama Siswa</th>
+                        <th>Email</th>
+                        <th>Total Tugas</th>
+                        <th>Sudah Dikerjakan</th>
+                        <th>Sudah Dinilai</th>
+                        <th width="120">Aksi</th>
                     </tr>
 
                 </thead>
 
                 <tbody>
 
-                @forelse($pengumpulan as $item)
+                @forelse($kls->daftarSiswa as $siswa)
+
+                    @php
+
+                        $totalTugas = \App\Models\Tugas::where('kelas_id', $kls->id)->count();
+
+                        $dikerjakan = \App\Models\Pengumpulan::where('siswa_id', $siswa->id)->count();
+
+                        $dinilai = \App\Models\Pengumpulan::where('siswa_id', $siswa->id)
+                                    ->whereNotNull('nilai')
+                                    ->count();
+
+                    @endphp
 
                     <tr>
 
                         <td>
+                            {{ ($kls->daftarSiswa->currentPage() - 1) * $kls->daftarSiswa->perPage() + $loop->iteration }}
+                        </td>
 
-                            {{ $loop->iteration }}
+                        <td>
+                            <strong>{{ $siswa->name }}</strong>
+                        </td>
 
+                        <td>
+                            {{ $siswa->email }}
+                        </td>
+
+                        <td>
+                            <span class="badge bg-secondary">
+                                {{ $totalTugas }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge bg-primary">
+                                {{ $dikerjakan }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="badge bg-success">
+                                {{ $dinilai }}
+                            </span>
                         </td>
 
                         <td>
 
-                            {{ $item->siswa->name }}
+                            <a href="{{ route('guru.penilaian.show', $siswa->id) }}"
+                               class="btn btn-primary btn-sm">
 
-                        </td>
+                                Detail
 
-                        <td>
-
-                            {{ $item->tugas->judul }}
-
-                        </td>
-
-                        <td>
-
-                            @if($item->tugas->jenis_tugas=='essay')
-
-                                <span class="badge bg-primary">
-
-                                    Essay
-
-                                </span>
-
-                            @else
-
-                                <span class="badge bg-success">
-
-                                    Upload
-
-                                </span>
-
-                            @endif
-
-                        </td>
-
-                        <td>
-
-                            @if($item->nilai)
-
-                                <span class="fw-bold">
-
-                                    {{ $item->nilai }}
-
-                                </span>
-
-                            @else
-
-                                -
-
-                            @endif
+                            </a>
 
                         </td>
 
@@ -222,10 +111,9 @@
 
                     <tr>
 
-                        <td colspan="7"
-                            class="text-center py-5">
+                        <td colspan="7" class="text-center py-4">
 
-                            Belum ada data penilaian.
+                            Belum ada siswa.
 
                         </td>
 
@@ -239,7 +127,15 @@
 
         </div>
 
+        <div class="card-footer bg-white d-flex justify-content-end">
+
+            {{ $kls->daftarSiswa->links() }}
+
+        </div>
+
     </div>
+
+    @endforeach
 
 </div>
 
